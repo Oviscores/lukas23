@@ -11429,8 +11429,9 @@ function ZoneUS() {
     window.__zoneus_refresh__ = function() {
       setStatsVersion(function(v){ return v+1; });
     };
-    // Précharger les stats. Sur mobile, on attend la 1re interaction ou 12 s pour ne pas
+    // Précharger les stats. Sur mobile, on attend la 1re interaction de l'utilisateur pour ne pas
     // concurrencer l'affichage de la page (une centaine d'appels réseau au démarrage).
+    // La page Stats recharge de toute façon ses propres données à l'ouverture.
     var __preloadStats = function() {
       if (window.__zuStatsPreloaded) return;
       window.__zuStatsPreloaded = true;
@@ -11447,10 +11448,9 @@ function ZoneUS() {
     } else {
       var __go = function() {
         ['touchstart','scroll','click','keydown'].forEach(function(ev){ window.removeEventListener(ev, __go, true); });
-        setTimeout(__preloadStats, 300);
+        setTimeout(__preloadStats, 2500);
       };
       ['touchstart','scroll','click','keydown'].forEach(function(ev){ window.addEventListener(ev, __go, { capture: true, passive: true, once: true }); });
-      setTimeout(__go, 12000);
     }
   }, []);
   useEffect(() => {
